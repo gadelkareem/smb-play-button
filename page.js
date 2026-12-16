@@ -32,79 +32,46 @@
     setTimeout(function () { t.remove(); }, 2500);
   }
 
-  function copyText(text) {
-    // the async clipboard API needs https; plain http servers use the old path
-    var done = function () { toast('Copied: ' + text); };
-    if (navigator.clipboard && window.isSecureContext) {
-      navigator.clipboard.writeText(text).then(done, function () { fallbackCopy(text, done); });
-    } else {
-      fallbackCopy(text, done);
-    }
-  }
-
-  function fallbackCopy(text, done) {
-    var ta = document.createElement('textarea');
-    ta.value = text;
-    ta.style.cssText = 'position:fixed;opacity:0';
-    document.body.appendChild(ta);
-    ta.select();
-    try { document.execCommand('copy'); done(); } catch (e) { toast('Copy failed'); }
-    ta.remove();
-  }
-
-  function download(name, text) {
-    var blob = new Blob([text], { type: 'audio/x-mpegurl' });
-    var a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = name;
-    document.body.appendChild(a);
-    a.click();
-    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+  // Windows drive path (Z:\...) or UNC path: kept as is when no rule gives a network URL
+  function localPath(p) {
+    var s = String(p || '');
+    return /^[A-Za-z]:[\\/]/.test(s) || s.slice(0, 2) === String.fromCharCode(92, 92) ? s : null;
   }
 
   function safeName(s) {
     return String(s || 'playlist').replace(/[\\/:*?"<>|]+/g, ' ').trim().slice(0, 80);
   }
 
+  // one click saves a one-entry playlist with the file's path; the bridge hands it to the downloads API
   function addButton(container, item, url) {
-    var wrap = document.createElement('div');
-    wrap.setAttribute(MARK, item.Id);
-    wrap.style.cssText = 'position:relative;display:inline-block';
-
-    var btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = 'button-flat detailButton emby-button';
-    btn.textContent = url ? 'Open in player ▾' : 'Open in player (no network path)';
-    btn.title = url || 'The server reports a local path. Set a server path rule or add a rule in the extension options.';
-    if (!url) btn.style.opacity = '0.5';
-    wrap.appendChild(btn);
-
-    var menu = document.createElement('div');
-    menu.style.cssText = 'display:none;position:absolute;top:100%;left:0;min-width:16em;background:#202020;color:#fff;' +
-      'border-radius:6px;box-shadow:0 4px 16px #000a;z-index:1000;padding:.3em 0';
-    var entries = [
-      ['Download playlist (.m3u8)', function () { download(safeName(item.Name) + '.m3u8', C.makePlaylist(item.Name, url)); }],
-      ['Copy network path', function () { copyText(url); }],
-      ['Open network link', function () { location.href = url; }]
-    ];
-    entries.forEach(function (e) {
-      var row = document.createElement('div');
-      row.textContent = e[0];
-      row.style.cssText = 'padding:.7em 1.2em;cursor:pointer';
-      row.onmouseenter = function () { row.style.background = '#3a3a3a'; };
-      row.onmouseleave = function () { row.style.background = 'none'; };
-      row.onclick = function (ev) { ev.stopPropagation(); menu.style.display = 'none'; e[1](); };
-      menu.appendChild(row);
-    });
-    wrap.appendChild(menu);
-
-    btn.onclick = function (ev) {
-      ev.stopPropagation();
-      if (!url) { toast(btn.title); return; }
-      menu.style.display = menu.style.display === 'none' ? 'block' : 'none';
-    };
-    document.addEventListener('click', function () { menu.style.display = 'none'; });
-    container.appendChild(wrap);
+    var target = url || localPath(item.MediaSources[0].Path);
+    var a = document.createElement('button');
+    a.type = 'button';
+    a.setAttribute(MARK, item.Id);
+    a.className = 'button-flat detailButton emby-button';
+    var icon = document.createElement('span');
+    icon.className = 'material-icons';
+    icon.setAttribute('aria-hidden', 'true');
+    icon.textContent = target ? 'smart_display' : 'link_off';
+    a.appendChild(icon);
+    a.setAttribute('aria-label', 'Open in external player');
+    if (target) {
+      a.title = 'Open in external player: ' + target;
+      a.onclick = function () {
+        window.postMessage({ type: 'smb-play-download', name: safeName(item.Name) + '.m3u8',
+          text: C.makePlaylist(item.Name, target) }, location.origin);
+        toast('Playlist saved to Downloads: ' + target);
+      };
+    } else {
+      a.title = 'Open in external player: no usable path. Add a rule in the extension options.';
+      a.style.opacity = '0.5';
+    }
+    // between Trailer and Mark played; fall back to right after Trailer
+    var played = container.querySelector('.btnPlaystate');
+    var trailer = container.querySelector('.btnPlayTrailer');
+    if (played) container.insertBefore(a, played);
+    else if (trailer) trailer.insertAdjacentElement('afterend', a);
+    else container.appendChild(a);
   }
 
   var busy = false;

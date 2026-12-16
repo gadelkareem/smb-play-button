@@ -39,6 +39,12 @@
       var rest = norm.slice(pre.length);
       // do not match half of a folder name
       if (rest && pre.slice(-1) !== '/' && rest.charAt(0) !== '/') continue;
+      // target is a local folder (for example a mounted share on macOS): plain path, no encoding
+      if (rules[r].target.charAt(0) === '/') {
+        var local = rest.split('/').filter(Boolean);
+        if (!local.length) continue;
+        return rules[r].target.replace(/\/+$/, '') + '/' + local.join('/');
+      }
       var t = /^(smb|nfs):\/\/(.*)$/i.exec(rules[r].target);
       if (!t) continue;
       var tParts = t[2].split('/').filter(Boolean);
