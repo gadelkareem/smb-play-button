@@ -1,0 +1,21 @@
+{
+  "manifest_version": 3,
+  "name": "SMB Play Button",
+  "version": "0.1.0",
+  "description": "Adds an 'Open in player' menu to Jellyfin-compatible web pages: download a playlist, copy the network path, or open the smb:// link.",
+  "permissions": ["storage"],
+  "options_page": "options.html",
+  "content_scripts": [
+    {
+      "matches": ["*://*/web/*"],
+      "js": ["bridge.js"],
+      "run_at": "document_start"
+    },
+    {
+      "matches": ["*://*/web/*"],
+      "js": ["convert.js", "page.js"],
+      "world": "MAIN",
+      "run_at": "document_idle"
+    }
+  ]
+}
