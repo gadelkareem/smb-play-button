@@ -2,8 +2,6 @@
 
 Chrome extension that adds an **Open in external player** button to the item pages of a Jellyfin-compatible web client. One click saves a small playlist (`.m3u8`) that holds the file's path on your network share. Open it in VLC or any player that reads the share, so the server does not have to stream the file.
 
-![Button on an item page](docs/button.png)
-
 ## How it works
 
 1. The page script asks the web client's own API for the item's file path.
