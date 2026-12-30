@@ -9,7 +9,7 @@
 <h1>Path rules</h1>
 <p>Only needed when the server reports a local path (for example a mapped drive). One rule per line, or separate rules with <code>;</code>:</p>
 <pre>prefix=target</pre>
-<p><small>Example: a drive letter <code>Z:</code> on the server mapped to a share becomes <code>Z:=smb://host/share</code>. The first matching rule wins and the match ignores upper and lower case. If the server already returns <code>smb://</code> or <code>\host\share</code> paths (server path rule), leave this empty.</small></p>
+<p><small>Example: a drive letter <code>Z:</code> on the server mapped to a share becomes <code>Z:=smb://host/share</code>. The first matching rule wins and the match ignores upper and lower case. If the server already returns <code>smb://</code> or <code>\\host\share</code> paths (server path rule), leave this empty.</small></p>
 <textarea id="rules" spellcheck="false"></textarea>
 <p><button id="save">Save</button> <span id="status"></span></p>
 <script src="options.js"></script>

@@ -11,6 +11,8 @@
   window.addEventListener('message', function (ev) {
     var d = ev.data;
     if (ev.source !== window || !d || d.type !== 'smb-play-download') return;
+    // any page can post this message: only act right after a real click or key press
+    if (!navigator.userActivation.isActive) return;
     chrome.runtime.sendMessage({ type: 'smb-play-download', name: d.name, text: d.text });
   });
 })();

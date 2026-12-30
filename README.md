@@ -32,7 +32,8 @@ Targets can be:
 The first matching rule wins and the match ignores case. With no rule:
 
 - a path that already is `smb://` or `nfs://` is used as is (a server path substitution rule does this for every client)
-- a Windows drive or UNC path (`Z:\movies\file.mkv`) is used as is, which works when the player runs on the same Windows machine
+- a UNC path (`\\host\share\file.mkv`) becomes `smb://host/share/file.mkv`
+- a Windows drive path (`Z:\movies\file.mkv`) is used as is, which works when the player runs on a Windows machine with the same drive letter
 - anything else shows the crossed-link icon
 
 Rules are stored per browser profile and are not shared between machines.
